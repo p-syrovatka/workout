@@ -2,81 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My workouts</title>
-<meta name="claude:search" content="A workout player with rotatable 3D exercise models. Pick a training day, move through its exercises with previous and next, and start and stop each set with a set and rest timer. A yellow stage shows the moving body beside large gym-style lettering. Also called a gym tracker or exercise guide.">
+<meta name="claude:search" content="A phone-first workout player with rotatable 3D exercise models. Pick a training day, move through its exercises with previous and next, and start and stop each set with a set and rest timer. It looks like a native app in neutral greys with one red accent, with sheets that slide up from the bottom. Also called a gym tracker or exercise guide.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9e9eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="stage" aria-label="3D exercise">
-  <canvas id="canvas" aria-label="3D model. Drag to turn, pinch or scroll to zoom."></canvas>
-  <p id="message" role="status"></p>
-  <div id="view">
-    <div id="sex" class="pair" role="group" aria-label="Body">
-      <button data-sex="male">Male</button><button data-sex="female">Female</button>
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="fill" d="M19 6v12L9 12zM6 6v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="fill" d="M5 6v12l10-6zM18 6v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div id="home" class="screen">
+  <h1>Workouts</h1>
+  <div id="plans"></div>
+  <p class="credit">3D models by <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit</a> and <a href="https://github.com/devteamdrew/gym3d" target="_blank" rel="noopener">gym3d</a>, MIT licence</p>
+</div>
+
+<div id="workout" class="screen" hidden>
+  <section id="stage" aria-label="3D exercise">
+    <canvas id="canvas" aria-label="3D model. Drag to turn, pinch to zoom."></canvas>
+    <header>
+      <button id="back" class="round" aria-label="All workouts"><svg><use href="#i-back"/></svg></button>
+      <div id="title"><b id="day-name"></b><span id="place"></span></div>
+      <button id="open-list" class="round" aria-label="All exercises in this workout"><svg><use href="#i-list"/></svg></button>
+      <div id="bar"><i></i></div>
+    </header>
+    <p id="about"></p>
+    <p id="message" role="status"></p>
+    <div id="tools">
+      <button id="open-form" class="pill">Check form</button>
+      <span></span>
+      <button id="speed" class="pill" aria-label="Animation speed">1×</button>
+      <button id="animate" class="round" aria-label="Pause animation"><svg><use href="#i-pause"/></svg></button>
     </div>
-  </div>
-  <div id="motion">
-    <button id="animate">Pause</button>
-    <input id="scrub" type="range" min="0" value="0" aria-label="Position in the movement">
-    <select id="speed" aria-label="Animation speed">
-      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
-    </select>
-  </div>
-</section>
-<main>
-  <div id="home">
-    <h1>My workouts</h1>
-    <div id="plans"></div>
-  </div>
-  <div id="workout" hidden>
-    <nav>
-      <a href="#" id="back">All workouts</a>
-      <select id="choose" aria-label="Choose a workout"></select>
-    </nav>
-    <div id="current">
-      <p id="place"></p>
-      <h1 id="name" tabindex="-1"></h1>
-      <p id="note"></p>
-      <div id="clock">
-        <div><span id="phase" role="status"></span><strong id="time">0:00</strong></div>
-        <div id="dots"></div>
-      </div>
-      <div class="steppers">
-        <div><span>Sets</span><button id="sets-less" aria-label="Fewer sets">−</button><output id="sets"></output><button id="sets-more" aria-label="More sets">+</button></div>
-        <div><span>Rest</span><button id="rest-less" aria-label="Less rest">−</button><output id="rest"></output><button id="rest-more" aria-label="More rest">+</button></div>
-      </div>
-      <label for="target">Your weight and reps</label>
-      <input id="target" type="text" maxlength="80" autocomplete="off" placeholder="Type to save on this device">
-      <div id="form">
-        <h2>Muscles</h2>
-        <div id="muscles" class="chips"></div>
-        <h2>Common mistakes</h2>
-        <div id="compare" class="pair" role="group" aria-label="Form shown" hidden>
-          <button data-wrong="1">Wrong form</button><button data-wrong="">Correct form</button>
-        </div>
-        <div id="mistakes" class="chips"></div>
-      </div>
-      <p><a id="steps" target="_blank" rel="noopener">Written steps in Open Exercises 3D</a></p>
+  </section>
+
+  <section id="panel" class="dock">
+    <div id="heading">
+      <h2 id="name" tabindex="-1"></h2>
+      <button id="open-setup" aria-label="Sets, rest and notes"><span id="setup-line"></span><svg><use href="#i-more"/></svg></button>
     </div>
-    <div id="finished" hidden>
-      <h1>Workout done</h1>
-      <p id="summary"></p>
-      <button id="again">Start over</button>
+    <div id="clock">
+      <strong id="time">0:00</strong>
+      <div><span id="phase" role="status"></span><button id="extend" class="pill" hidden>+15 s</button></div>
     </div>
-    <h2>In this workout</h2>
-    <ol id="queue"></ol>
+    <div id="segments" aria-hidden="true"></div>
     <div id="controls">
-      <button id="previous">Previous</button>
+      <button id="previous" aria-label="Previous exercise"><svg><use href="#i-prev"/></svg></button>
       <button id="go">Start set</button>
-      <button id="next">Next</button>
+      <button id="next" aria-label="Next exercise"><svg><use href="#i-next"/></svg></button>
     </div>
+  </section>
+
+  <section id="form" class="dock" aria-label="Check form" hidden>
+    <div class="top"><h3>Check form</h3><button id="close-form" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div class="scroll">
+      <input id="scrub" type="range" min="0" value="0" aria-label="Position in the movement">
+      <div id="compare" class="switch" role="group" aria-label="Form shown"><button data-wrong="">Correct</button><button data-wrong="1">Mistake</button></div>
+      <h4>Common mistakes</h4>
+      <div id="mistakes" class="group"></div>
+      <h4>Muscles worked</h4>
+      <div id="muscles" class="chips"></div>
+      <h4>Body</h4>
+      <div id="sex" class="switch" role="group" aria-label="Body"><button data-sex="male">Male</button><button data-sex="female">Female</button></div>
+      <a id="steps" class="row" target="_blank" rel="noopener"><span>Written steps</span><svg><use href="#i-more"/></svg></a>
+    </div>
+  </section>
+
+  <section id="finished" hidden>
+    <div class="tick"><svg><use href="#i-check"/></svg></div>
+    <h2>Workout done</h2>
+    <p id="summary"></p>
+    <button id="home-again" class="primary">Done</button>
+    <button id="again" class="plain">Start over</button>
+  </section>
+</div>
+
+<dialog id="list" aria-label="Exercises">
+  <div class="grab"><i></i><h3 id="list-title"></h3></div>
+  <div class="scroll" id="queue"></div>
+</dialog>
+<dialog id="setup" aria-label="Sets, rest and notes">
+  <div class="grab"><i></i><h3 id="setup-title"></h3></div>
+  <div class="scroll">
+    <div class="group">
+      <div class="row"><span>Sets</span><div class="step"><button id="sets-less" aria-label="Fewer sets">−</button><output id="sets"></output><button id="sets-more" aria-label="More sets">+</button></div></div>
+      <div class="row"><span>Rest</span><div class="step"><button id="rest-less" aria-label="Less rest">−</button><output id="rest"></output><button id="rest-more" aria-label="More rest">+</button></div></div>
+      <label class="row" for="target"><span>Weight, reps</span><input id="target" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="20 kg × 10"></label>
+    </div>
+    <p class="hint">Saved on this device.</p>
+    <button id="setup-done" class="primary">Done</button>
   </div>
-  <footer>3D models: <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> and <a href="https://github.com/devteamdrew/gym3d" target="_blank" rel="noopener">gym3d</a>, MIT licence.</footer>
-</main>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

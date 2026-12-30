@@ -21,6 +21,8 @@ git clone --depth 1 https://github.com/cihataykas/talktofit-3d-exercises /tmp/tt
 npm run sync -- /tmp/ttf
 ```
 
+For the small pictures in the lists, keep `npm run dev` running and run `npm run thumbs` (needs Playwright). A day's `cover` is the clip shown on its card.
+
 ## Privacy
 
 GitHub Pages sites on personal accounts are public, even from a private repository. Do not turn Pages on if only you should see this.

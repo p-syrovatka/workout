@@ -3,7 +3,6 @@ import { ExercisePlayer } from './vendor/player.js'
 const $ = (id) => document.getElementById(id)
 const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status} for ${url}`))))
 const STEPS = 'https://yupipi93.github.io/open-exercises-3d/docs/#'
-const HOME_CLIP = 'lat-pulldown'
 
 // ---- Saved on this device: body, and per exercise its sets, rest and note; today's progress.
 const KEY = 'workouts-v1'
@@ -37,7 +36,7 @@ let playing = true
 try {
   player = new ExercisePlayer($('canvas'), {
     data: 'data',
-    accent: 0xd8251c,
+    accent: 0xe0281c,
     onFrame: (frame) => { $('scrub').value = frame },
     onMuscle: (hit) => pickMuscle(hit === muscle ? 0 : hit),
   })
@@ -52,8 +51,8 @@ async function show3d(clip) {
   if (key === wanted) return
   wanted = key
   const info = catalog[clip]
-  $('canvas').hidden = $('motion').hidden = $('sex').hidden = !info || !player
-  if (!info) return say('No 3D model for this exercise')
+  $('canvas').hidden = $('tools').hidden = !info || !player
+  if (!info) return say(item().note ?? 'No 3D model for this exercise')
   if (!player) return say('This browser has 3D graphics (WebGL) turned off')
   $('canvas').style.opacity = 0
   say('Loading 3D model')
@@ -76,7 +75,8 @@ function setPlaying(on) {
   playing = on
   if (on) player?.play()
   else player?.pause()
-  $('animate').textContent = on ? 'Pause' : 'Play'
+  $('animate').querySelector('use').setAttribute('href', on ? '#i-pause' : '#i-play')
+  $('animate').setAttribute('aria-label', on ? 'Pause animation' : 'Play animation')
 }
 
 function pickMuscle(index) {
@@ -92,16 +92,36 @@ function pickMistake(next, wrong) {
 function press() {
   [...$('muscles').children].forEach((b, i) => b.setAttribute('aria-pressed', muscle === i + 1))
   ;[...$('mistakes').children].forEach((b) => b.setAttribute('aria-pressed', mistake?.id === b.dataset.id))
-  $('compare').hidden = !mistake
-  for (const b of $('compare').children) b.setAttribute('aria-pressed', Boolean(b.dataset.wrong) === mistake?.wrong)
+  for (const b of $('compare').children) b.setAttribute('aria-pressed', Boolean(b.dataset.wrong) === Boolean(mistake?.wrong))
   for (const b of $('sex').children) b.setAttribute('aria-pressed', b.dataset.sex === (saved.sex ?? 'male'))
 }
-function chip(text, onclick) {
-  const b = document.createElement('button')
-  b.textContent = text
+function make(tag, text = '', className = '') {
+  const node = document.createElement(tag)
+  node.textContent = text
+  node.className = className
+  return node
+}
+function chip(text, onclick, className = '') {
+  const b = make('button', text, className)
   b.onclick = onclick
   return b
 }
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use')
+  use.setAttribute('href', `#i-${name}`)
+  svg.append(use)
+  return svg
+}
+function thumb(clip) {
+  if (!clip) return make('i', '', 'blank')
+  const img = make('img')
+  img.alt = ''
+  img.src = `thumbs/${clip}-${saved.sex ?? 'male'}.webp`
+  img.onerror = () => img.replaceWith(make('i', '', 'blank'))
+  return img
+}
+const buzz = (ms) => { try { navigator.vibrate?.(ms) } catch {} }
 
 // ---- Timer. It counts from clock times, so a sleeping phone does not slow it down.
 let audio = null
@@ -133,6 +153,7 @@ function setPhase(next, time = 0) {
 function tick() {
   if (phase === 'rest' && Date.now() >= since) {
     beep()
+    buzz([120, 80, 120])
     endRest()
   } else renderTime()
 }
@@ -144,6 +165,8 @@ function endRest() {
 function press_go() {
   try { audio ??= new AudioContext(); audio.resume() } catch {}
   stayAwake(true)
+  buzz(15)
+  progress().start ??= Date.now()
   if (phase === 'work') {
     progress().done[at] = done() + 1
     save()
@@ -160,73 +183,89 @@ function open(index) {
   setPhase('ready')
   at = Math.max(0, Math.min(index, day.items.length))
   progress().at = at
-  save()
   mistake = null
   muscle = 0
   const e = item()
   const info = catalog[e?.clip]
-  $('current').hidden = !e
+  $('stage').hidden = $('panel').hidden = !e
   $('finished').hidden = Boolean(e)
+  $('form').hidden = true
+  $('open-form').style.visibility = ''
   if (e) {
-    $('name').textContent = e.name
-    $('note').textContent = e.note ?? ''
-    $('note').hidden = !e.note
+    delete progress().end
+    $('name').textContent = $('setup-title').textContent = e.name
+    $('about').textContent = info ? (e.note ?? '') : ''
     $('target').value = settings().note
-    $('form').hidden = !info || !player
     $('muscles').replaceChildren(...(info?.muscles ?? []).map((m, i) => chip(m.name, () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
     $('mistakes').replaceChildren(...(info?.mistakes ?? []).map((m) => {
-      const b = chip(m.label, () => (mistake?.id === m.id ? pickMistake(null, false) : pickMistake(m, true)))
+      const b = chip('', () => (mistake?.id === m.id ? pickMistake(null, false) : pickMistake(m, true)), 'row')
+      b.append(make('span', m.label), icon('check'))
       b.dataset.id = m.id
       return b
     }))
-    $('steps').parentElement.hidden = !e.steps
+    $('steps').hidden = !e.steps
     if (e.steps) $('steps').href = STEPS + e.steps
     player?.select(0)
     player?.compare(null)
+    setPlaying(true)
     show3d(e.clip)
-  } else stayAwake(false)
+  } else {
+    progress().end ??= Date.now()
+    stayAwake(false)
+  }
+  save()
   press()
   render()
 }
 
 function render() {
   const e = item()
-  $('workout').className = phase
-  $('previous').disabled = at === 0
-  $('next').disabled = $('go').disabled = !e
-  $('queue').replaceChildren(...day.items.map((x, i) => {
-    const row = document.createElement('li')
-    const button = chip('', () => { open(i); $('name').focus(); $('current').scrollIntoView({ block: 'nearest' }) })
-    const name = document.createElement('span')
-    const count = document.createElement('span')
-    name.textContent = x.warmup ? `${x.name} (warm-up)` : x.name
-    count.textContent = `${done(i)} of ${settings(x).sets}`
-    button.append(name, count)
-    if (i === at) button.setAttribute('aria-current', 'step')
-    row.append(button)
-    return row
-  }))
+  $('workout').className = `screen ${phase}`
   if (!e) {
-    const sets = day.items.reduce((sum, _, i) => sum + done(i), 0)
-    $('summary').textContent = `${day.name}: ${sets} ${sets === 1 ? 'set' : 'sets'} logged today.`
-    $('go').textContent = 'Finished'
+    const count = day.items.reduce((sum, _, i) => sum + done(i), 0)
+    const { start, end } = progress()
+    const minutes = start ? Math.max(1, Math.round((end - start) / 60000)) : 0
+    $('summary').textContent = `${day.name}\n${count} ${count === 1 ? 'set' : 'sets'}${minutes ? ` in ${minutes} min` : ''}`
     return
   }
-  const { sets, rest } = settings()
+  const { sets, rest, note } = settings()
   const complete = done() >= sets
-  $('place').textContent = `${e.warmup ? 'Warm-up' : day.label}, exercise ${at + 1} of ${day.items.length}`
+  $('previous').disabled = at === 0
+  $('day-name').textContent = e.warmup ? 'Warm-up' : day.name
+  $('place').textContent = `${at + 1} of ${day.items.length}`
+  $('bar').firstElementChild.style.width = `${(100 * (at + 1)) / day.items.length}%`
+  $('setup-line').textContent = [`${sets} ${sets === 1 ? 'set' : 'sets'}`, `${rest} s rest`, note].filter(Boolean).join(', ')
   $('sets').textContent = sets
   $('rest').textContent = `${rest} s`
   $('sets-less').disabled = sets <= 1
   $('rest-less').disabled = rest <= 0
-  $('dots').replaceChildren(...Array.from({ length: Math.max(sets, done()) }, (_, i) => {
-    const dot = document.createElement('i')
-    dot.className = i < done() ? 'done' : ''
-    return dot
-  }))
+  $('segments').replaceChildren(...Array.from({ length: Math.max(sets, done()) }, (_, i) =>
+    make('i', '', i < done() ? 'done' : i === done() && phase === 'work' ? 'now' : '')))
+  $('extend').hidden = phase !== 'rest'
   $('phase').textContent = phase === 'rest' ? 'Rest' : complete ? 'All sets done' : `Set ${done() + 1} of ${sets}`
-  $('go').textContent = phase === 'work' ? 'Stop set' : phase === 'rest' ? 'Skip rest' : complete ? 'Next exercise' : 'Start set'
+  $('go').textContent = phase === 'work' ? 'Stop set' : phase === 'rest' ? 'Skip rest' : complete ? (at + 1 < day.items.length ? 'Next exercise' : 'Finish') : 'Start set'
   renderTime()
+}
+
+function renderQueue() {
+  $('list-title').textContent = day.name
+  const rows = (warmup) => {
+    const group = make('div', '', 'group')
+    day.items.forEach((x, i) => {
+      if (Boolean(x.warmup) !== warmup) return
+      const { sets } = settings(x)
+      const row = chip('', () => { close($('list')); open(i); $('name').focus() }, 'row')
+      const text = make('span')
+      text.append(make('b', x.name), make('small', `${done(i)} of ${sets} ${sets === 1 ? 'set' : 'sets'}`))
+      row.append(thumb(x.clip), text)
+      if (done(i) >= sets) row.append(icon('check'))
+      if (i === at) row.setAttribute('aria-current', 'step')
+      group.append(row)
+    })
+    return group
+  }
+  const warm = day.items.some((x) => x.warmup)
+  $('queue').replaceChildren(...(warm ? [make('h4', 'Warm-up'), rows(true), make('h4', 'Main exercises')] : []), rows(false))
 }
 function renderTime() {
   const ms = phase === 'work' ? Date.now() - since : phase === 'rest' ? since - Date.now() : 0
@@ -236,79 +275,128 @@ function renderTime() {
 
 function route() {
   setPhase('ready')
+  for (const sheet of document.querySelectorAll('dialog[open]')) sheet.close()
   day = days[location.hash.slice(1)] ?? null
   $('home').hidden = Boolean(day)
   $('workout').hidden = !day
-  document.querySelector('main').scrollTop = 0
-  scrollTo(0, 0)
   if (!day) {
     stayAwake(false)
-    pickMuscle(0)
-    pickMistake(null, false)
-    return show3d(catalog[HOME_CLIP] ? HOME_CLIP : Object.keys(catalog)[0])
+    player?.pause()
+    return home()
   }
-  $('choose').value = day.id
   if (progress()?.date !== today()) saved.progress[day.id] = { date: today(), at: 0, done: {} }
   open(progress().at)
 }
 
 function home() {
-  for (const plan of plans) {
-    const title = document.createElement('h2')
-    const about = document.createElement('p')
-    const group = document.createElement('optgroup')
-    title.textContent = group.label = plan.name
-    about.textContent = plan.about ?? ''
-    $('plans').append(title, about)
-    for (const d of plan.days) {
-      const warmup = d.warmup === false ? [] : (plan.warmup ?? []).map((e) => ({ ...e, warmup: true }))
-      days[d.id] = { ...d, items: [...warmup, ...d.exercises] }
-      const link = document.createElement('a')
-      const name = document.createElement('b')
-      const list = document.createElement('small')
-      link.className = 'day'
-      link.href = `#${d.id}`
-      name.textContent = `${d.label}: ${d.name}`
-      list.textContent = d.exercises.map((e) => e.name).join(', ')
-      link.append(name, list)
-      $('plans').append(link)
-      group.append(new Option(`${d.label}: ${d.name}`, d.id))
-    }
-    $('choose').append(group)
+  $('plans').replaceChildren(...plans.flatMap((plan) => [
+    make('h2', plan.name, 'plan'),
+    ...plan.days.map((d) => {
+      const { items } = days[d.id]
+      const p = saved.progress[d.id]
+      const started = p?.date === today() && (p.at > 0 || p.start)
+      const warm = items.length - d.exercises.length
+      const n = d.exercises.length
+      const status = !started ? `${n} ${n === 1 ? 'exercise' : 'exercises'}${warm ? ' + warm-up' : ''}`
+        : p.at >= items.length ? 'Done today' : `Resume at ${p.at + 1} of ${items.length}`
+      const card = make('a', '', 'card')
+      const text = make('div')
+      card.href = `#${d.id}`
+      text.append(make('span', d.label), make('b', d.name), make('span', status, started ? 'live' : ''))
+      card.append(text, thumb((d.exercises.find((e) => e.clip === d.cover) ?? d.exercises[0]).clip))
+      return card
+    }),
+  ]))
+}
+
+// ---- Sheets: tap outside, press Escape or drag the top down to close.
+function close(sheet) {
+  if (!sheet.open || sheet.classList.contains('closing')) return
+  sheet.classList.add('closing')
+  setTimeout(() => { sheet.close(); sheet.classList.remove('closing'); sheet.style.transform = '' }, 200)
+}
+for (const sheet of document.querySelectorAll('dialog')) {
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) close(sheet) })
+  sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(sheet) })
+  const grab = sheet.querySelector('.grab')
+  let from = null
+  grab.onpointerdown = (e) => { from = e.clientY; grab.setPointerCapture(e.pointerId) }
+  grab.onpointermove = (e) => { if (from !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - from)}px)` }
+  grab.onpointerup = grab.onpointercancel = (e) => {
+    const far = from !== null && e.clientY - from > 70
+    from = null
+    sheet.style.transform = ''
+    if (far) close(sheet)
   }
+}
+// Swipe the panel sideways to change exercise.
+let swipe = null
+$('panel').addEventListener('pointerdown', (e) => { swipe = [e.clientX, e.clientY] })
+$('panel').addEventListener('pointercancel', () => { swipe = null })
+$('panel').addEventListener('pointerup', (e) => {
+  if (!swipe) return
+  const [x, y] = [e.clientX - swipe[0], e.clientY - swipe[1]]
+  swipe = null
+  // Not in the middle of a set: a sweaty thumb should not lose it.
+  if (phase === 'ready' && Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) open(at + (x < 0 ? 1 : -1))
+})
+function showForm(on) {
+  $('form').hidden = !on
+  $('panel').hidden = on
+  $('open-form').style.visibility = on ? 'hidden' : ''
+  if (on) return
+  pickMuscle(0)
+  pickMistake(null, false)
+  setPlaying(true)
 }
 
 // ---- Controls
+const SPEEDS = [1, 0.5, 0.25]
 $('go').onclick = press_go
 $('previous').onclick = () => open(at - 1)
 $('next').onclick = () => open(at + 1)
-$('again').onclick = () => { progress().done = {}; open(0) }
-$('back').onclick = (e) => { e.preventDefault(); location.hash = '' }
-$('choose').onchange = () => { location.hash = $('choose').value }
+$('extend').onclick = () => { since += 15000; renderTime() }
+$('again').onclick = () => { saved.progress[day.id] = { date: today(), at: 0, done: {} }; open(0) }
+$('back').onclick = $('home-again').onclick = () => { location.hash = '' }
+$('open-list').onclick = () => { renderQueue(); $('list').showModal(); $('queue').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }) }
+$('open-setup').onclick = () => $('setup').showModal()
+$('setup-done').onclick = () => close($('setup'))
+$('open-form').onclick = () => showForm(true)
+$('close-form').onclick = () => showForm(false)
 $('sets-less').onclick = () => change({ sets: settings().sets - 1 })
 $('sets-more').onclick = () => change({ sets: Math.min(12, settings().sets + 1) })
 $('rest-less').onclick = () => change({ rest: Math.max(0, settings().rest - 15) })
 $('rest-more').onclick = () => change({ rest: Math.min(600, settings().rest + 15) })
 $('target').oninput = () => change({ note: $('target').value })
+$('target').onkeydown = (e) => { if (e.key === 'Enter') $('target').blur() }
 $('animate').onclick = () => setPlaying(!playing)
 $('scrub').oninput = () => { setPlaying(false); player?.seek(Number($('scrub').value)) }
-$('speed').onchange = () => { if (player) player.speed = Number($('speed').value) }
-for (const b of $('compare').children) b.onclick = () => pickMistake(mistake, Boolean(b.dataset.wrong))
+$('speed').onclick = () => {
+  if (!player) return
+  player.speed = SPEEDS[(SPEEDS.indexOf(player.speed) + 1) % SPEEDS.length]
+  $('speed').textContent = `${player.speed}×`
+}
+for (const b of $('compare').children) {
+  b.onclick = () => {
+    const wrong = Boolean(b.dataset.wrong)
+    const target = mistake ?? (wrong ? catalog[item().clip].mistakes[0] : null)
+    if (target) pickMistake(target, wrong)
+  }
+}
 for (const b of $('sex').children) {
   b.onclick = () => {
     saved.sex = b.dataset.sex
     save()
-    const clip = wanted.split('/')[0]
     muscle = 0
     mistake = null
-    if (catalog[clip]) show3d(clip)
+    show3d(item().clip)
     press()
   }
 }
 addEventListener('hashchange', route)
 addEventListener('keydown', (e) => {
-  if (!day || e.target.closest('input, select, button, a')) return
-  if (e.key === ' ' && item()) { e.preventDefault(); press_go() }
+  if (!item() || e.target.closest('input, button, a, dialog')) return
+  if (e.key === ' ') { e.preventDefault(); press_go() }
   else if (e.key === 'ArrowLeft') open(at - 1)
   else if (e.key === 'ArrowRight') open(at + 1)
 })
@@ -318,9 +406,14 @@ try {
   const [list, info] = await Promise.all([json('workouts.json'), json('data/catalog.json')])
   plans = list
   catalog = Object.fromEntries(info.map((e) => [e.id, e]))
-  home()
+  for (const plan of plans) {
+    for (const d of plan.days) {
+      const warmup = d.warmup === false ? [] : (plan.warmup ?? []).map((e) => ({ ...e, warmup: true }))
+      days[d.id] = { ...d, items: [...warmup, ...d.exercises] }
+    }
+  }
   route()
 } catch (error) {
   console.error(error)
-  say('The workouts did not load. Check your connection and reload.')
+  $('plans').replaceChildren(make('p', 'The workouts did not load. Check your connection and reload.'))
 }

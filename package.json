@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "sync": "node tools/sync.mjs",
+    "thumbs": "node tools/thumbs.mjs",
     "dev": "python3 -m http.server 8080 -d docs"
   },
   "devDependencies": {

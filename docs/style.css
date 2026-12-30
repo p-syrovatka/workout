@@ -1,70 +1,158 @@
-/* Bumper-plate colours: yellow stage, black lettering, red for work. One light palette. */
-:root { --yellow: #ffcf24; --ink: #15130c; --red: #c9211a; --line: #d8d5cb; --soft: #5b574b; color-scheme: light }
-* { box-sizing: border-box; min-width: 0 }
-[hidden] { display: none !important }
-body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.5 Barlow, system-ui, sans-serif; overflow-x: clip }
-h1, #time, #days b, .day b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700 }
-h1 { font-size: clamp(36px, 5vw, 50px); line-height: 1.05; margin: 0; outline: 0; text-wrap: balance }
-h2 { font-size: 17px; margin: 24px 0 8px }
-p { margin: 8px 0 }
-a { color: inherit; text-underline-offset: 3px }
-button, select, input { font: inherit; font-size: 16px; color: inherit }
-button, select, input[type=text] { min-height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; padding: 6px 14px }
-button { font-weight: 600; cursor: pointer }
-button:disabled { opacity: .35; cursor: default }
-button[aria-pressed=true] { background: var(--ink); color: #fff }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
-
-#stage { position: relative; background: var(--yellow); height: 46dvh; min-height: 290px }
-#canvas { position: absolute; inset: 0 0 60px; width: 100%; height: calc(100% - 60px); display: block; cursor: grab }
-#message { position: absolute; inset: 35% 24px auto; margin: 0; text-align: center; font-weight: 600; font-size: 18px; pointer-events: none }
-#view { position: absolute; top: 10px; right: 12px }
-#motion { position: absolute; inset: auto 12px 10px; display: flex; gap: 12px; align-items: center }
-#animate { width: 84px; padding-inline: 0; flex: none }
-#scrub { flex: 1; accent-color: var(--ink); height: 44px }
-.pair { display: inline-flex }
-.pair button:first-child { border-radius: 6px 0 0 6px }
-.pair button:last-child { border-radius: 0 6px 6px 0; border-left: 0 }
-
-main { padding: 20px 16px 24px }
-#plans h2 { font-size: 22px; margin: 20px 0 0 }
-#plans p { color: var(--soft); margin: 2px 0 12px }
-.day { display: block; padding: 14px 0; border-top: 2px solid var(--ink); text-decoration: none }
-.day b { display: block; font-size: 31px; line-height: 1.1 }
-.day:hover b { color: var(--red) }
-.day small { display: block; font-size: 15px; color: var(--soft) }
-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px }
-nav a { flex: none; padding: 10px 0 }
-#place { margin: 0 0 2px; color: var(--soft) }
-#clock { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 14px 0 }
-#phase { display: block; font-weight: 600 }
-#time { display: block; font-size: 84px; line-height: .9; font-variant-numeric: tabular-nums }
-.work #time { color: var(--red) }
-#dots { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; padding-bottom: 8px }
-#dots i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink) }
-#dots i.done { background: var(--ink) }
-.steppers { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 14px }
-.steppers div { display: flex; align-items: center; gap: 8px }
-.steppers button { width: 44px; padding: 0 }
-.steppers output { min-width: 40px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
-label { display: block; font-weight: 600; margin-bottom: 4px }
-#target { width: 100% }
-.chips { display: flex; flex-wrap: wrap; gap: 8px }
-#compare { margin-bottom: 10px }
-#queue { list-style: none; margin: 0; padding: 0 }
-#queue button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: start; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 10px; font-weight: 500 }
-#queue [aria-current] { background: var(--yellow); font-weight: 600 }
-#queue span:last-child { flex: none; color: var(--soft) }
-#queue [aria-current] span:last-child { color: inherit }
-#controls { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 8px; padding: 12px 0; background: #fff; margin-top: 12px }
-#controls button { min-height: 58px; padding: 4px }
-#go { background: var(--red); border-color: var(--red); color: #fff; font-size: 19px }
-.work #go { background: var(--ink); border-color: var(--ink) }
-footer { margin-top: 20px; font-size: 14px; color: var(--soft) }
-
-@media (min-width: 860px) {
-  body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); height: 100dvh }
-  #stage { height: 100dvh }
-  main { height: 100dvh; overflow-y: auto; padding: 28px 32px 0 }
-  footer { padding-bottom: 20px }
+/* Neutral greys, system type, one red. Follows the phone's light or dark mode. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ececee, #161618);
+  --stage-1: light-dark(#e3e3e6, #3a3a3e);
+  --stage-2: light-dark(#bcbcc2, #1d1d20);
+  --card: light-dark(#fff, #242427);
+  --fill: light-dark(#e6e6e9, #37373b);
+  --glass: light-dark(rgb(255 255 255 / .72), rgb(50 50 54 / .72));
+  --ink: light-dark(#1a1a1c, #f4f4f6);
+  --soft: light-dark(#626268, #a3a3ab);
+  --line: light-dark(#dcdce0, #38383c);
+  --red: light-dark(#d5291d, #e2382b);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: max(14px, env(safe-area-inset-bottom, 0px));
 }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none }
+body { background: var(--bg); color: var(--ink); font: 17px/1.35 -apple-system, system-ui, Roboto, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none }
+h1, h2, h3, h4, p { margin: 0 }
+button, input { font: inherit; color: inherit }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation }
+button, a.row, .card { transition: transform .15s, opacity .15s, background-color .15s }
+button:active, .card:active { transform: scale(.96); opacity: .8 }
+button:disabled { opacity: .3 }
+svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block }
+.fill { fill: currentColor }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+h2:focus { outline: 0 }
+
+.screen { position: fixed; inset: 0; animation: push .32s cubic-bezier(.2, .8, .2, 1) }
+@keyframes push { from { transform: translateX(28px); opacity: 0 } }
+#home { overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--top) + 28px) 16px calc(var(--bottom) + 8px); animation-name: pop }
+@keyframes pop { from { transform: translateX(-28px); opacity: 0 } }
+#home > * { max-width: 620px; margin-inline: auto }
+h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.02em }
+.plan { font-size: 15px; font-weight: 400; color: var(--soft); margin: 4px 0 16px }
+.card { position: relative; display: flex; align-items: center; height: 128px; margin-bottom: 12px; padding-left: 18px; border-radius: 22px; background: var(--card); overflow: hidden; color: inherit; text-decoration: none }
+.card div { flex: 1 }
+.card span { display: block; font-size: 15px; color: var(--soft) }
+.card b { display: block; font-size: 22px; line-height: 1.15; letter-spacing: -.01em; margin: 2px 0 4px }
+.card .live { color: var(--red); font-weight: 600 }
+.card img { flex: none; width: 128px; height: 128px; padding: 10px; object-fit: contain; background: linear-gradient(var(--stage-1), var(--stage-2)) }
+.credit { font-size: 13px; color: var(--soft); text-align: center; padding-top: 6px }
+.credit a { color: inherit }
+
+#workout { display: flex; flex-direction: column; background: var(--card) }
+#stage { position: relative; flex: 1; min-height: 0; background: linear-gradient(var(--stage-1), var(--stage-2)) }
+#canvas { position: absolute; inset: calc(var(--top) + 72px) 0 80px; width: 100%; height: calc(100% - var(--top) - 152px); transition: opacity .25s }
+header { position: absolute; inset: 0 0 auto; padding: calc(var(--top) + 10px) 14px 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 0 10px }
+#title { text-align: center; line-height: 1.25 }
+#title b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#title span { font-size: 13px; color: light-dark(#515157, #b4b4bb) }
+#bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; margin-top: 10px; background: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .14)); overflow: hidden }
+#bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink); transition: width .35s }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--glass) }
+.pill { min-height: 44px; min-width: 52px; padding: 0 16px; border-radius: 22px; background: var(--glass); font-size: 15px; font-weight: 600 }
+#tools { position: absolute; inset: auto 14px 32px; display: flex; gap: 8px; pointer-events: none }
+#tools span { flex: 1 }
+#tools button { pointer-events: auto }
+#message { position: absolute; inset: 50% 32px auto; transform: translateY(-50%); text-align: center; font-size: 17px; pointer-events: none; text-wrap: balance }
+
+.dock { position: relative; margin-top: -20px; border-radius: 22px 22px 0 0; background: var(--card); padding: 18px 18px var(--bottom); animation: rise .3s cubic-bezier(.2, .8, .2, 1) }
+@keyframes rise { from { transform: translateY(40px); opacity: 0 } }
+#panel { touch-action: none }
+#name { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#open-setup { display: flex; align-items: center; gap: 2px; min-height: 36px; max-width: 100%; color: var(--soft); font-size: 15px }
+#open-setup span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#open-setup svg { width: 16px; height: 16px }
+#clock { display: flex; justify-content: space-between; align-items: center; height: 76px }
+#clock div { display: flex; align-items: center; gap: 12px }
+#time { font: 600 68px/1 ui-rounded, -apple-system, system-ui, Roboto, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.work #time { color: var(--red) }
+#phase { font-weight: 600 }
+#extend { background: var(--fill) }
+#segments { display: flex; gap: 5px; margin: 4px 0 16px }
+#segments i { flex: 1; height: 6px; border-radius: 3px; background: var(--fill) }
+#segments .done { background: var(--ink) }
+#segments .now { background: var(--red); animation: pulse 1.4s infinite alternate }
+@keyframes pulse { to { opacity: .35 } }
+#controls { display: grid; grid-template-columns: 60px 1fr 60px; gap: 10px }
+#controls button { height: 60px; border-radius: 20px; background: var(--fill); display: grid; place-items: center }
+#controls #go, .primary { background: var(--red); color: #fff; font-size: 19px; font-weight: 600 }
+.work #controls #go { background: var(--ink); color: var(--card) }
+.rest #controls #go { background: var(--fill); color: var(--ink) }
+.primary { width: 100%; height: 56px; border-radius: 18px }
+.plain { width: 100%; height: 50px; font-weight: 600; color: var(--soft) }
+
+#form { height: 47%; display: flex; flex-direction: column; padding-bottom: 0 }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px }
+.top .round { background: var(--fill); margin: -6px -4px -6px 0 }
+h3 { font-size: 20px; letter-spacing: -.01em }
+h4 { font-size: 15px; font-weight: 600; color: var(--soft); margin: 20px 0 8px }
+.scroll { overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--bottom) + 8px) }
+#about { position: absolute; inset: calc(var(--top) + 78px) 24px auto; text-align: center; font-size: 14px; color: light-dark(#515157, #b4b4bb); text-wrap: balance; pointer-events: none }
+#stage:has(#about:not(:empty)) #canvas { top: calc(var(--top) + 104px); height: calc(100% - var(--top) - 184px) }
+#scrub { width: 100%; height: 40px; margin: 0 0 6px; accent-color: var(--ink) }
+.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 13px; background: var(--fill) }
+.switch button { min-height: 44px; border-radius: 10px; font-size: 16px; font-weight: 600; color: var(--soft) }
+.switch [aria-pressed=true] { background: light-dark(#fff, #5b5b61); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .14) }
+.group { border-radius: 16px; background: light-dark(#f4f4f6, #2f2f33); overflow: hidden }
+.row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 16px; text-align: start; color: inherit; text-decoration: none }
+.group .row + .row { border-top: 1px solid var(--line) }
+.row svg { width: 20px; height: 20px; color: var(--soft) }
+.row:active { transform: none }
+#mistakes svg { visibility: hidden; color: var(--red) }
+#mistakes [aria-pressed=true] svg { visibility: visible }
+#mistakes [aria-pressed=true] { font-weight: 600 }
+#steps { margin-top: 20px; border-radius: 16px; background: light-dark(#f4f4f6, #2f2f33) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chips button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 500 }
+.chips [aria-pressed=true] { background: var(--red); color: #fff }
+
+dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 620px; max-height: 86%; margin: 0 auto; border: 0; padding: 0 16px; border-radius: 24px 24px 0 0; background: var(--card); color: inherit; overflow: hidden }
+dialog[open] { display: flex; flex-direction: column; animation: sheet .34s cubic-bezier(.2, .85, .2, 1) }
+dialog::backdrop { background: rgb(0 0 0 / .42); animation: fade .25s }
+dialog.closing { transform: translateY(100%); transition: transform .2s ease-in }
+dialog.closing::backdrop { opacity: 0; transition: opacity .2s }
+@keyframes sheet { from { transform: translateY(100%) } }
+@keyframes fade { from { opacity: 0 } }
+.grab { flex: none; padding: 8px 2px 12px; touch-action: none; cursor: grab }
+.grab i { display: block; width: 38px; height: 5px; border-radius: 3px; margin: 0 auto 14px; background: var(--fill) }
+#queue h4:first-child { margin-top: 0 }
+#queue .row { min-height: 68px; padding-left: 8px; justify-content: start }
+#queue img { flex: none; width: 54px; height: 54px; padding: 4px; object-fit: contain; border-radius: 12px; background: linear-gradient(var(--stage-1), var(--stage-2)) }
+#queue .blank { flex: none; width: 54px; height: 54px; border-radius: 12px; background: linear-gradient(var(--stage-1), var(--stage-2)) }
+#queue .row span { flex: 1 }
+#queue small { display: block; font-size: 14px; color: var(--soft) }
+#queue [aria-current] b { color: var(--red) }
+#queue b { font-weight: 600 }
+.step { display: flex; align-items: center; gap: 4px }
+.step button { width: 44px; height: 40px; border-radius: 12px; background: var(--fill); font-size: 22px; line-height: 1 }
+.step output { width: 62px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
+#target { flex: 1; height: 44px; border: 0; background: none; text-align: end; user-select: text; -webkit-user-select: text }
+#target:focus-visible { outline: 0 }
+label.row:focus-within { box-shadow: inset 0 0 0 2px var(--red); border-radius: 16px }
+.hint { font-size: 14px; color: var(--soft); padding: 8px 16px 18px }
+
+#finished { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: calc(var(--top) + 24px) 24px var(--bottom) }
+#finished .tick { width: 96px; height: 96px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; margin-bottom: 24px; animation: tick .45s cubic-bezier(.3, 1.6, .5, 1) }
+#finished .tick svg { width: 52px; height: 52px }
+@keyframes tick { from { transform: scale(.4) } }
+#finished h2 { font-size: 30px; letter-spacing: -.02em }
+#finished p { color: var(--soft); margin: 8px 0 36px; white-space: pre-line }
+#finished button { max-width: 360px }
+
+@media (max-height: 620px) { #clock { height: 58px } #time { font-size: 50px } #segments { margin-bottom: 12px } }
+@media (min-width: 700px) {
+  #workout { flex-direction: row }
+  .dock { width: 380px; flex: none; margin: 0 0 0 -20px; border-radius: 22px 0 0 22px; height: 100% !important; padding-top: calc(var(--top) + 22px) }
+  #panel { display: flex; flex-direction: column; justify-content: center }
+  #tools { right: 34px }
+  header { padding-right: 34px }
+}
+@media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important } }

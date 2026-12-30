@@ -1,16 +1,15 @@
 [
   {
     "name": "Back, glutes and arms",
-    "about": "Three training days, with the same warm-up before each.",
     "warmup": [
       { "name": "Cat-cow", "clip": "cat-camel" },
-      { "name": "Hip flexor stretch", "clip": "half-kneeling-hip-flexor-rock", "note": "3D shows a version that rocks in and out of the stretch.", "steps": "wger-1867" },
+      { "name": "Hip flexor stretch", "clip": "half-kneeling-hip-flexor-rock", "note": "3D shows the rocking version.", "steps": "wger-1867" },
       { "name": "Chin tuck", "clip": "seated-chin-tuck-neck-retraction", "note": "3D shows it seated." },
       { "name": "Wall slides", "note": "Stand with your back and forearms on a wall. Slide your arms up as far as they stay in contact, then slowly back down." }
     ],
     "days": [
       {
-        "id": "back-biceps", "label": "Day 1", "name": "Back + biceps",
+        "id": "back-biceps", "label": "Day 1", "name": "Back + biceps", "cover": "lat-pulldown",
         "exercises": [
           { "name": "Chest-supported row", "clip": "chest-supported-dumbbell-row", "steps": "wger-1283" },
           { "name": "Lat pulldown", "clip": "lat-pulldown", "steps": "gw-neutral-pulldown-upright" },
@@ -30,7 +29,7 @@
         ]
       },
       {
-        "id": "upper-arms", "label": "Day 3", "name": "Upper body + arms",
+        "id": "upper-arms", "label": "Day 3", "name": "Upper body + arms", "cover": "dumbbell-incline-bench-press",
         "exercises": [
           { "name": "One-arm row", "clip": "dumbbell-single-arm-row", "steps": "wger-1186" },
           { "name": "Incline dumbbell press", "clip": "dumbbell-incline-bench-press", "steps": "wger-537" },
@@ -43,7 +42,7 @@
       {
         "id": "off-day", "label": "Off day", "name": "Chest stretch", "warmup": false,
         "exercises": [
-          { "name": "Doorway chest stretch", "clip": "standing-wall-shoulder-opening-stretch", "note": "3D shows the closest match, a wall stretch. It is a different movement: for yours, rest your forearms on the door frame and lean gently through.", "sets": 1 }
+          { "name": "Doorway chest stretch", "clip": "standing-wall-shoulder-opening-stretch", "note": "3D shows a similar wall stretch, not this one. Rest your forearms on the door frame and lean through.", "sets": 1 }
         ]
       }
     ]
