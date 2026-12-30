@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Back, glutes and arms",
+    "about": "Three training days, with the same warm-up before each.",
+    "warmup": [
+      { "name": "Cat-cow", "clip": "cat-camel" },
+      { "name": "Hip flexor stretch", "clip": "half-kneeling-hip-flexor-rock", "note": "3D shows a version that rocks in and out of the stretch.", "steps": "wger-1867" },
+      { "name": "Chin tuck", "clip": "seated-chin-tuck-neck-retraction", "note": "3D shows it seated." },
+      { "name": "Wall slides", "note": "Stand with your back and forearms on a wall. Slide your arms up as far as they stay in contact, then slowly back down." }
+    ],
+    "days": [
+      {
+        "id": "back-biceps", "label": "Day 1", "name": "Back + biceps",
+        "exercises": [
+          { "name": "Chest-supported row", "clip": "chest-supported-dumbbell-row", "steps": "wger-1283" },
+          { "name": "Lat pulldown", "clip": "lat-pulldown", "steps": "gw-neutral-pulldown-upright" },
+          { "name": "Face pull", "clip": "cable-rope-face-pulls", "steps": "gw-cable-face-pull" },
+          { "name": "Dumbbell curl", "clip": "dumbbell-curl", "steps": "wger-92" },
+          { "name": "Dead bug", "clip": "dead-bug", "steps": "gw-dead-bug-heel-slide" }
+        ]
+      },
+      {
+        "id": "glutes-core", "label": "Day 2", "name": "Glutes + core",
+        "exercises": [
+          { "name": "Hip thrust", "clip": "barbell-hip-thrust", "note": "3D shows the barbell version.", "steps": "gw-machine-hip-thrust" },
+          { "name": "Romanian deadlift", "clip": "barbell-romanian-deadlift", "note": "3D shows the barbell version.", "steps": "wger-1652" },
+          { "name": "Split squat", "clip": "barbell-split-squat", "note": "3D shows the barbell version.", "steps": "wger-1706" },
+          { "name": "Hard plank", "clip": "rkc-plank", "steps": "wger-1307" },
+          { "name": "Pallof press", "clip": "cable-pallof-press", "steps": "wger-1194" }
+        ]
+      },
+      {
+        "id": "upper-arms", "label": "Day 3", "name": "Upper body + arms",
+        "exercises": [
+          { "name": "One-arm row", "clip": "dumbbell-single-arm-row", "steps": "wger-1186" },
+          { "name": "Incline dumbbell press", "clip": "dumbbell-incline-bench-press", "steps": "wger-537" },
+          { "name": "Rear delt fly", "clip": "dumbbell-rear-delt-fly", "steps": "wger-828" },
+          { "name": "Hammer curl", "clip": "dumbbell-hammer-curl", "steps": "wger-272" },
+          { "name": "Triceps pushdown", "clip": "cable-rope-pushdown", "steps": "wger-1185" },
+          { "name": "Farmer's carry", "clip": "dumbbell-farmer-carry", "steps": "gw-bear-hug-carry" }
+        ]
+      },
+      {
+        "id": "off-day", "label": "Off day", "name": "Chest stretch", "warmup": false,
+        "exercises": [
+          { "name": "Doorway chest stretch", "clip": "standing-wall-shoulder-opening-stretch", "note": "3D shows the closest match, a wall stretch. It is a different movement: for yours, rest your forearms on the door frame and lean gently through.", "sets": 1 }
+        ]
+      }
+    ]
+  }
+]

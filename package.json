@@ -1,0 +1,13 @@
+{
+  "name": "workout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "dev": "python3 -m http.server 8080 -d docs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.188.0"
+  }
+}

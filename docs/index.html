@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My workouts</title>
+<meta name="claude:search" content="A workout player with rotatable 3D exercise models. Pick a training day, move through its exercises with previous and next, and start and stop each set with a set and rest timer. A yellow stage shows the moving body beside large gym-style lettering. Also called a gym tracker or exercise guide.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage" aria-label="3D exercise">
+  <canvas id="canvas" aria-label="3D model. Drag to turn, pinch or scroll to zoom."></canvas>
+  <p id="message" role="status"></p>
+  <div id="view">
+    <div id="sex" class="pair" role="group" aria-label="Body">
+      <button data-sex="male">Male</button><button data-sex="female">Female</button>
+    </div>
+  </div>
+  <div id="motion">
+    <button id="animate">Pause</button>
+    <input id="scrub" type="range" min="0" value="0" aria-label="Position in the movement">
+    <select id="speed" aria-label="Animation speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+    </select>
+  </div>
+</section>
+<main>
+  <div id="home">
+    <h1>My workouts</h1>
+    <div id="plans"></div>
+  </div>
+  <div id="workout" hidden>
+    <nav>
+      <a href="#" id="back">All workouts</a>
+      <select id="choose" aria-label="Choose a workout"></select>
+    </nav>
+    <div id="current">
+      <p id="place"></p>
+      <h1 id="name" tabindex="-1"></h1>
+      <p id="note"></p>
+      <div id="clock">
+        <div><span id="phase" role="status"></span><strong id="time">0:00</strong></div>
+        <div id="dots"></div>
+      </div>
+      <div class="steppers">
+        <div><span>Sets</span><button id="sets-less" aria-label="Fewer sets">−</button><output id="sets"></output><button id="sets-more" aria-label="More sets">+</button></div>
+        <div><span>Rest</span><button id="rest-less" aria-label="Less rest">−</button><output id="rest"></output><button id="rest-more" aria-label="More rest">+</button></div>
+      </div>
+      <label for="target">Your weight and reps</label>
+      <input id="target" type="text" maxlength="80" autocomplete="off" placeholder="Type to save on this device">
+      <div id="form">
+        <h2>Muscles</h2>
+        <div id="muscles" class="chips"></div>
+        <h2>Common mistakes</h2>
+        <div id="compare" class="pair" role="group" aria-label="Form shown" hidden>
+          <button data-wrong="1">Wrong form</button><button data-wrong="">Correct form</button>
+        </div>
+        <div id="mistakes" class="chips"></div>
+      </div>
+      <p><a id="steps" target="_blank" rel="noopener">Written steps in Open Exercises 3D</a></p>
+    </div>
+    <div id="finished" hidden>
+      <h1>Workout done</h1>
+      <p id="summary"></p>
+      <button id="again">Start over</button>
+    </div>
+    <h2>In this workout</h2>
+    <ol id="queue"></ol>
+    <div id="controls">
+      <button id="previous">Previous</button>
+      <button id="go">Start set</button>
+      <button id="next">Next</button>
+    </div>
+  </div>
+  <footer>3D models: <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> and <a href="https://github.com/devteamdrew/gym3d" target="_blank" rel="noopener">gym3d</a>, MIT licence.</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
