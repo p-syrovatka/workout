@@ -1,32 +1,42 @@
-# workout
+# Workouts
 
-A workout player with rotatable 3D models: choose a workout, go to the previous or next exercise, start and stop sets, with a rest timer.
+A workout player for the phone, with 3D models you can turn. Paste a plan, and each exercise gets its model; then train with a set and rest timer.
 
-The site is plain files in `docs/`. Run it with `npm run dev` and open http://localhost:8080.
+Everything is saved in the browser of the device (local storage). There is no server and no account.
 
-## Add a workout
-
-Add a plan or a day to `docs/workouts.json`. Each day needs its own `id`. In an exercise:
-
-- `name` is what the page shows
-- `clip` is an exercise id from the [TalktoFit gallery](https://cihataykas.github.io/talktofit-3d-exercises/) (the part of the link after `#` and before `/`); leave it out if there is no match
-- `steps` is an optional id from [Open Exercises 3D](https://yupipi93.github.io/open-exercises-3d/docs/)
-- `note`, `sets` and `rest` (seconds) are optional
-
-Then copy the 3D files the workouts need:
+## Run it
 
 ```bash
 npm install
-git clone --depth 1 https://github.com/cihataykas/talktofit-3d-exercises /tmp/ttf
-npm run sync -- /tmp/ttf
+npm run dev
 ```
 
-For the small pictures in the lists, keep `npm run dev` running and run `npm run thumbs` (needs Playwright). A day's `cover` is the clip shown on its card.
+`npm test` runs the tests and `npm run build` makes the site in `dist/`. Every push to `main` puts it on GitHub Pages; choose **Settings → Pages → Source → GitHub Actions** once.
 
-## Privacy
+## How it is made
 
-GitHub Pages sites on personal accounts are public, even from a private repository. Do not turn Pages on if only you should see this.
+- [React](https://react.dev), [React Router](https://reactrouter.com), [Vite](https://vite.dev), TypeScript
+- [shadcn/ui](https://ui.shadcn.com) and [Tailwind CSS](https://tailwindcss.com); the components are in `src/components/ui`
+- [Zustand](https://zustand.docs.pmnd.rs) keeps the data in local storage
+- [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) for the player and its 684 exercises. It is not on npm, so `package.json` points at a commit on GitHub, and the build copies its data folder
 
-## Credits
+To update TalktoFit, put a newer commit in the address in `package.json`, run `npm install`, and then `npm run thumbs` to draw pictures of new exercises.
 
-3D player, bodies and movements: [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) at `8fc05f3660`. Machines: [gym3d](https://github.com/devteamdrew/gym3d). Rendering: [three.js](https://threejs.org). All MIT; the licences are in `docs/vendor` and `docs/data/equipment`.
+## Workouts as text
+
+Share and backup use text that can also be written by hand. Import reads this, and most lists from notes and chatbots:
+
+```
+# My plan
+## Day 1: Back
+Warm-up
+- Cat-cow | 1 set | rest 15 s
+Main
+- Lat pulldown | 3 sets | rest 60 s | target: 40 kg × 10 | [lat-pulldown] | note: Slow
+```
+
+The part in brackets is the id of a TalktoFit exercise. Without one, the app looks for the best match.
+
+## Licences
+
+The 3D player, bodies and movements are by TalktoFit, the gym machines by [gym3d](https://github.com/devteamdrew/gym3d), both MIT. Their licence texts are in the models folder of the build.

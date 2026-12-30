@@ -1,0 +1,38 @@
+<!doctype html>
+<canvas id="c" style="width: 480px; height: 480px"></canvas>
+<script type="module">
+  import { ExercisePlayer } from 'talktofit-3d-exercises/web/src/player/index.ts'
+
+  const canvas = document.getElementById('c')
+  const player = new ExercisePlayer(canvas, { data: `/${__MODELS__}`, accent: 0xe0281c })
+  player.pause()
+
+  /** Draws one model, cuts away the empty space around it and returns a WebP data address. */
+  window.draw = async ({ id, body, frame, shares }) => {
+    await player.load(id, body, shares)
+    player.seek(frame)
+    const copy = document.createElement('canvas')
+    copy.width = copy.height = 480
+    const ctx = copy.getContext('2d', { willReadFrequently: true })
+    // Copy in the frame it is drawn in, before the browser clears the canvas.
+    await new Promise((done) => requestAnimationFrame(() => (ctx.drawImage(canvas, 0, 0, 480, 480), done())))
+    const { data } = ctx.getImageData(0, 0, 480, 480)
+    let [left, top, right, bottom] = [480, 480, 0, 0]
+    for (let i = 0; i < 480 * 480; i++) {
+      if (data[4 * i + 3] < 120) continue
+      const [x, y] = [i % 480, Math.floor(i / 480)]
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+    }
+    const [w, h] = [right - left, bottom - top]
+    if (w <= 0 || h <= 0) throw new Error(`Nothing drawn for ${id}`)
+    const out = document.createElement('canvas')
+    const scale = 256 / Math.max(w, h)
+    out.width = Math.round(w * scale)
+    out.height = Math.round(h * scale)
+    out.getContext('2d').drawImage(copy, left, top, w, h, 0, 0, out.width, out.height)
+    return out.toDataURL('image/webp', 0.8)
+  }
+</script>
