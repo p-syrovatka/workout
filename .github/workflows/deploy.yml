@@ -1,5 +1,8 @@
 # Tests every change, and puts main on GitHub Pages.
 # Once, in the repository: Settings → Pages → Source → GitHub Actions.
+#
+# To build main on your own runner, set the repository variable MAIN_RUNNER to self-hosted.
+# Delete the variable to go back to the runners of GitHub.
 name: Deploy
 
 on:
@@ -13,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.ref == 'refs/heads/main' && vars.MAIN_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,7 +34,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.ref == 'refs/heads/main' && vars.MAIN_RUNNER || 'ubuntu-latest' }}
     permissions:
       pages: write
       id-token: write
